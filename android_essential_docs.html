@@ -3,26 +3,42 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title> Android Essential Plugin  - Documentation</title>
+    <title>Android Essential Plugin - Documentation</title>
     <style>
         body { font-family: sans-serif; line-height: 1.6; color: #ccc; background-color: #1c1c1c; margin: 0; padding: 0; }
         .wrapper { display: flex; }
-        #sidebar { width: 250px; background-color: #111; color: #fff; padding: 20px; height: 100vh; position: fixed; overflow-y: auto; }
-        #sidebar h2 { color: #4fc3f7; text-align: center; }
+        #sidebar { width: 250px; background-color: #111; color: #fff; padding: 20px; height: 100vh; position: fixed; overflow-y: auto; box-sizing: border-box; }
+        #sidebar h2 { color: #4fc3f7; text-align: center; margin-bottom: 4px; }
+        #sidebar .ver { text-align: center; color: #888; font-size: 13px; margin-bottom: 16px; }
         #sidebar ul { list-style: none; padding: 0; }
-        #sidebar ul li a { color: #ccc; text-decoration: none; display: block; padding: 10px 15px; border-radius: 4px; }
+        #sidebar ul li a { color: #ccc; text-decoration: none; display: block; padding: 8px 15px; border-radius: 4px; }
         #sidebar ul li a:hover { background-color: #444; }
-        #main-content { margin-left: 290px; padding: 20px; }
+        #main-content { margin-left: 270px; padding: 20px 40px; max-width: 1000px; }
         h1, h2, h3 { color: #4fc3f7; border-bottom: 1px solid #333; padding-bottom: 10px; }
+        h3 { border-bottom: none; padding-bottom: 0; }
         p, li { color: #bbb; }
+        a { color: #4fc3f7; }
         code { background-color: #2a2a2a; padding: 2px 6px; border-radius: 4px; font-family: "Courier New", Courier, monospace; color: #9cdcfe; }
-        .node { background-color: #252525; border: 1px solid #333; border-radius: 8px; padding: 20px; margin-bottom: 30px; }
+        pre { background-color: #2a2a2a; padding: 12px; border-radius: 6px; color: #9cdcfe; overflow-x: auto; }
+        hr { border: none; border-top: 1px solid #333; margin: 40px 0; }
+        .node { background-color: #252525; border: 1px solid #333; border-radius: 8px; padding: 20px; margin-bottom: 24px; }
         .node h3 { margin-top: 0; color: #569cd6; }
         .pins { margin-top: 15px; }
         .pin { margin-bottom: 10px; }
         .pin-name { font-weight: bold; color: #dcdcaa; }
         .pin-type { font-style: italic; color: #c586c0; }
         .note { background-color: #332b00; border-left: 4px solid #ffbf00; padding: 15px; margin-top: 15px; border-radius: 4px; }
+        .note.warn { background-color: #3a1d1d; border-left-color: #ff6b6b; }
+        .tag { font-size: 11px; font-weight: bold; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; }
+        .tag.pure { background: #1e3a28; color: #7ee2a8; }
+        .tag.async { background: #2b2340; color: #c3a6ff; }
+        .tag.new { background: #0d3550; color: #4fc3f7; }
+        ol.steps li { margin-bottom: 6px; }
+        table { border-collapse: collapse; width: 100%; margin-top: 10px; }
+        th, td { border: 1px solid #333; padding: 8px 10px; text-align: left; vertical-align: top; color: #bbb; }
+        th { background: #252525; color: #4fc3f7; }
+        .legend { margin: 10px 0 30px; }
+        @media (max-width: 800px) { #sidebar { position: static; width: 100%; height: auto; } .wrapper { display: block; } #main-content { margin-left: 0; padding: 16px; } }
     </style>
 </head>
 <body>
@@ -30,284 +46,186 @@
 <div class="wrapper">
     <nav id="sidebar">
         <h2>Android Essential</h2>
+        <div class="ver">Version 1.2 &middot; UE 5.8 &middot; Android 16</div>
         <ul>
-            <li><a href="#pak_nodes">PAK File Utilities</a></li>
-            <li><a href="#app_mgmt_nodes">App Management</a></li>
-            <li><a href="#media_sharing">Media & Sharing</a></li>
-            <li><a href="#device_hardware">Device & Hardware</a></li>
-            <li><a href="#user_interface">User Interface</a></li>
-            <li><a href="#permissions">Permissions</a></li>
+            <li><a href="#getting_started">Getting Started</a></li>
+            <li><a href="#ads">Ads (AdMob)</a></li>
             <li><a href="#notifications">Notifications</a></li>
+            <li><a href="#firebase">Firebase</a></li>
+            <li><a href="#play_games">Play Games</a></li>
+            <li><a href="#media_sharing">Media &amp; Sharing</a></li>
+            <li><a href="#camera_speech">Camera, Speech &amp; Biometrics</a></li>
+            <li><a href="#user_interface">Dialogs, Pickers &amp; Clipboard</a></li>
+            <li><a href="#device_hardware">Device &amp; Hardware</a></li>
+            <li><a href="#app_mgmt_nodes">Store, Apps &amp; Updates</a></li>
+            <li><a href="#permissions">Permissions</a></li>
+            <li><a href="#pak_nodes">PAK File Utilities</a></li>
+            <li><a href="#testing">Testing &amp; Troubleshooting</a></li>
+            <li><a href="#whats_new">What&#x27;s New in 1.2</a></li>
         </ul>
     </nav>
 
     <main id="main-content">
-        <h1>Android Essential Plugin  Documentation</h1>
-        <p>This guide provides a reference for all Blueprint nodes across the plugin suite.</p>
-
-        <section id="pak_nodes">
-            <h2>PAK File Utilities</h2>
-
-            <div class="node">
-                <h3>Mount Pak File (Async)</h3>
-                <p>Mounts a <code>.pak</code> file asynchronously without freezing the game. This is useful for loading DLC, mods, or extra content at runtime. The node will execute one of its output pins when the operation is complete.</p>
-                <div class="pins">
-                    <div class="pin"><span class="pin-name">Pak File Path (In):</span> <span class="pin-type">String</span> - The absolute path to the <code>.pak</code> file on the device.</div>
-                    <div class="pin"><span class="pin-name">On Success (Out):</span> <span class="pin-type">Exec</span> - Fires when the PAK is successfully mounted. Provides a success message.</div>
-                    <div class="pin"><span class="pin-name">On Failure (Out):</span> <span class="pin-type">Exec</span> - Fires if the mounting fails. Provides an error message.</div>
-                </div>
-            </div>
-
-            <div class="node">
-                <h3>Unmount Pak File</h3>
-                <p>Unmounts a previously mounted <code>.pak</code> file, making its assets unavailable and freeing up resources.</p>
-                <div class="pins">
-                    <div class="pin"><span class="pin-name">Pak File Path (In):</span> <span class="pin-type">String</span> - The absolute path to the <code>.pak</code> file to unmount.</div>
-                    <div class="pin"><span class="pin-name">Return Value (Out):</span> <span class="pin-type">Boolean</span> - Returns true if the unmount was successful or if the file wasn't mounted.</div>
-                    <div class="pin"><span class="pin-name">Out Message (Out):</span> <span class="pin-type">String</span> - Provides information about the result of the operation.</div>
-                </div>
-            </div>
-        </section>
-
-        <hr style="border-color: #333; margin: 40px 0;">
-
-        <section id="app_mgmt_nodes">
-            <h2>Android App Management</h2>
-
-            <div class="node">
-                <h3>Check For Update</h3>
-                <p>Initiates the Google Play In-App Update flow. If an update for your app is available on the Play Store, Google Play will display a dialog to the user, allowing them to update the app immediately or flexibly in the background.</p>
-                <div class="note"><strong>Testing Requirement:</strong> This will only work with a build that has been uploaded to the Google Play Console (e.g., Internal Testing track). You must install this build, and then upload a newer version to the same track to trigger the update prompt.</div>
-            </div>
-
-            <div class="node">
-                <h3>Request Review</h3>
-                <p>Initiates the Google Play In-App Review flow. This will show a review dialog to the user inside the app. The dialog's appearance is controlled by a quota set by Google to prevent spam.</p>
-                 <div class="note"><strong>Usage Guidelines:</strong> Do not call this from a button (e.g., "Rate App"). Instead, trigger it after a positive user experience, such as completing a level or achieving a high score. The dialog may not appear every time you call the function. Testing requires a build from the Google Play Console.</div>
-            </div>
-        </section>
-        
-        <hr style="border-color: #333; margin: 40px 0;">
-
-        <section id="media_sharing">
-            <h2>Media & Sharing</h2>
-
-            <div class="node">
-                <h3>Share Game Screenshot</h3>
-                <p>Captures the current screen and opens the native Android share dialog.</p>
-                <div class="pins">
-                    <div class="pin"><span class="pin-name">Chooser Title (In):</span> <span class="pin-type">String</span> - The title of the share dialog (e.g., "Share Screenshot").</div>
-                </div>
-                <div class="note"><strong>Note:</strong> This requires a rendered world. It will produce a black image if called from a context without a 3D viewport (like a UI-only widget).</div>
-            </div>
-
-            <div class="node">
-                <h3>Save Game Screenshot to Gallery</h3>
-                <p>Captures the current screen and saves it directly to the device's public "Pictures" gallery.</p>
-                <div class="pins">
-                    <div class="pin"><span class="pin-name">File Name (In):</span> <span class="pin-type">String</span> - The desired name of the file, without the extension.</div>
-                </div>
-            </div>
-
-            <div class="node">
-                <h3>Share Image</h3>
-                <p>Shares a `Texture2D` asset from your project via the native Android share dialog.</p>
-                <div class="pins">
-                    <div class="pin"><span class="pin-name">Image (In):</span> <span class="pin-type">Texture 2D</span> - The texture asset to share.</div>
-                    <div class="pin"><span class="pin-name">Chooser Title (In):</span> <span class="pin-type">String</span> - The title of the share dialog.</div>
-                </div>
-            </div>
-
-            <div class="node">
-                <h3>Share Image From Path</h3>
-                <p>Shares a local image file from a given path.</p>
-                <div class="pins">
-                    <div class="pin"><span class="pin-name">Image Path (In):</span> <span class="pin-type">String</span> - The absolute path to the image file on the device.</div>
-                    <div class="pin"><span class="pin-name">Chooser Title (In):</span> <span class="pin-type">String</span> - The title of the share dialog.</div>
-                </div>
-            </div>
-
-            <div class="node">
-                <h3>Share Text</h3>
-                <p>Shares a simple text string via the native Android share dialog.</p>
-                <div class="pins">
-                    <div class="pin"><span class="pin-name">Text (In):</span> <span class="pin-type">String</span> - The text content to share.</div>
-                    <div class="pin"><span class="pin-name">Subject (In):</span> <span class="pin-type">String</span> - The subject line, used by apps like email clients.</div>
-                </div>
-            </div>
-            
-        </section>
-
-        <hr style="border-color: #333; margin: 40px 0;">
-
-        <section id="device_hardware">
-            <h2>Device & Hardware</h2>
-
-            <div class="node">
-                <h3>Is Internet Connected</h3>
-                <p>Returns true if the device has an active network connection with internet access.</p>
-                <div class="pins">
-                    <div class="pin"><span class="pin-name">Return Value:</span> <span class="pin-type">Boolean</span> - True if connected, false otherwise.</div>
-                </div>
-            </div>
-
-            <div class="node">
-                <h3>Get Battery Percentage</h3>
-                <p>Returns the device's current battery level as a percentage.</p>
-                <div class="pins">
-                    <div class="pin"><span class="pin-name">Return Value:</span> <span class="pin-type">Integer</span> - A value from 0 to 100.</div>
-                </div>
-            </div>
-
-            <div class="node">
-                <h3>Get SDK Version</h3>
-                <p>Returns the Android API level of the device (e.g., 33 for Android 13).</p>
-                <div class="pins">
-                    <div class="pin"><span class="pin-name">Return Value:</span> <span class="pin-type">Integer</span> - The Android API level.</div>
-                </div>
-            </div>
-
-        </section>
-
-        <hr style="border-color: #333; margin: 40px 0;">
-
-        <section id="user_interface">
-            <h2>User Interface</h2>
-
-             <div class="node">
-                <h3>Show Toast</h3>
-                <p>Displays a small, temporary pop-up message (a "toast") at the bottom of the screen.</p>
-                <div class="pins">
-                    <div class="pin"><span class="pin-name">Message (In):</span> <span class="pin-type">String</span> - The text to display.</div>
-                    <div class="pin"><span class="pin-name">Long Duration (In):</span> <span class="pin-type">Boolean</span> - If true, the toast lasts longer.</div>
-                </div>
-            </div>
-
-             <div class="node">
-                <h3>Show Time Picker</h3>
-                <p>Opens the native Android time selection dialog. Triggers the `On Result` event when the user picks a time or cancels.</p>
-                <div class="pins">
-                    <div class="pin"><span class="pin-name">On Result (In):</span> <span class="pin-type">Event</span> - An event that fires with the result. You must create a custom event and connect it to this pin.</div>
-                </div>
-                 <div class="note"><strong>Usage:</strong> Right-click the `On Result` pin and select "Create Custom Event". This will create a new event node with `Hour`, `Minute`, and `bSuccess` output pins.</div>
-            </div>
-
-             <div class="node">
-                <h3>Show Date Picker</h3>
-                <p>Opens the native Android date selection dialog. Triggers the `On Result` event when the user picks a date or cancels.</p>
-                <div class="pins">
-                    <div class="pin"><span class="pin-name">On Result (In):</span> <span class="pin-type">Event</span> - An event that fires with the result.</div>
-                </div>
-                <div class="note"><strong>Usage:</strong> Right-click the `On Result` pin and select "Create Custom Event". This creates a new event node with `Year`, `Month`, `Day`, and `bSuccess` outputs.</div>
-            </div>
-
-             <div class="node">
-                <h3>Pick From Gallery</h3>
-                <p>Opens the native Android gallery to let the user select an image, video, or audio file.</p>
-                <div class="pins">
-                    <div class="pin"><span class="pin-name">On Result (In):</span> <span class="pin-type">Event</span> - An event that fires with the result.</div>
-                </div>
-                 <div class="note"><strong>Usage:</strong> Create a custom event from the `On Result` pin. It will provide the `File Path`, `File Name`, `bSuccess`, and a loaded `Texture 2D` (if the selected file was an image).</div>
-            </div>
-
-             <div class="node">
-                <h3>Pick Any File</h3>
-                <p>Opens the native Android file browser for selecting any type of file.</p>
-                <div class="pins">
-                    <div class="pin"><span class="pin-name">On Result (In):</span> <span class="pin-type">Event</span> - An event that fires with the result.</div>
-                    <div class="pin"><span class="pin-name">Allow Multiple (In):</span> <span class="pin-type">Boolean</span> - If true, the user can select multiple files.</div>
-                </div>
-                <div class="note"><strong>Usage:</strong> Create a custom event from the `On Result` pin. It will provide arrays of file information.</div>
-            </div>
-
-             <div class="node">
-                <h3>Launch URL Fixed</h3>
-                <p>Opens the specified URL in the device's default web browser.</p>
-                <div class="pins">
-                    <div class="pin"><span class="pin-name">URL (In):</span> <span class="pin-type">String</span> - The web address to open.</div>
-                </div>
-            </div>
-
-        </section>
-
-        <hr style="border-color: #333; margin: 40px 0;">
-
-        <section id="permissions">
-            <h2>Permissions</h2>
-            
-             <div class="node">
-                <h3>Check And Request Android Storage Permissions</h3>
-                <p>Requests `READ_EXTERNAL_STORAGE` and `WRITE_EXTERNAL_STORAGE` permissions. This is for older Android versions (below API 30).</p>
-                <div class="pins">
-                    <div class="pin"><span class="pin-name">On Permission Granted (Out):</span> <span class="pin-type">Exec</span> - Fires if all permissions are granted.</div>
-                    <div class="pin"><span class="pin-name">On Permission Denied (Out):</span> <span class="pin-type">Exec</span> - Fires if any permission is denied.</div>
-                    <div class="pin"><span class="pin-name">Permissions (Out):</span> <span class="pin-type">Array of String</span> - The list of granted permissions.</div>
-                </div>
-            </div>
-
-             <div class="node">
-                <h3>Request Notification Permission</h3>
-                <p>On Android 13 (API 33) and newer, you must request permission to post notifications.</p>
-                 <div class="pins">
-                    <div class="pin"><span class="pin-name">On Permission Granted (Out):</span> <span class="pin-type">Exec</span> - Fires if permission is granted.</div>
-                    <div class="pin"><span class="pin-name">On Permission Denied (Out):</span> <span class="pin-type">Exec</span> - Fires if permission is denied.</div>
-                </div>
-            </div>
-
-             <div class="node">
-                <h3>Is Notification Permission Granted</h3>
-                <p>Returns true if the permission to post notifications has been granted.</p>
-                 <div class="pins">
-                    <div class="pin"><span class="pin-name">Return Value:</span> <span class="pin-type">Boolean</span> - True if permission is granted.</div>
-                </div>
-            </div>
-
-        </section>
-
-        <hr style="border-color: #333; margin: 40px 0;">
-
-         <section id="notifications">
-            <h2>Notifications</h2>
-            
-             <div class="node">
-                <h3>Post Notification</h3>
-                <p>Displays a standard Android notification in the status bar.</p>
-                <div class="pins">
-                    <div class="pin"><span class="pin-name">Title (In):</span> <span class="pin-type">String</span> - The title of the notification.</div>
-                    <div class="pin"><span class="pin-name">Content (In):</span> <span class="pin-type">String</span> - The main text of the notification.</div>
-                    <div class="pin"><span class="pin-name">Notification Id (In):</span> <span class="pin-type">Integer</span> - A unique ID for this notification.</div>
-                </div>
-            </div>
-
-             <div class="node">
-                <h3>Post Notification with Texture Icon</h3>
-                <p>Displays a notification with a large icon provided by a `Texture2D` asset.</p>
-                <div class="pins">
-                    <div class="pin"><span class="pin-name">Title (In):</span> <span class="pin-type">String</span></div>
-                    <div class="pin"><span class="pin-name">Content (In):</span> <span class="pin-type">String</span></div>
-                    <div class="pin"><span class="pin-name">Icon Texture (In):</span> <span class="pin-type">Texture 2D</span> - The texture to use as the large icon.</div>
-                    <div class="pin"><span class="pin-name">Notification Id (In):</span> <span class="pin-type">Integer</span></div>
-                </div>
-                <div class="note"><strong>Important:</strong> For this to work, the texture asset must have its <strong>Compression Settings</strong> set to <strong>UserInterface2D (RGBA)</strong>.</div>
-            </div>
-
-             <div class="node">
-                <h3>Cancel Notification</h3>
-                <p>Removes a specific notification from the status bar.</p>
-                <div class="pins">
-                    <div class="pin"><span class="pin-name">Notification Id (In):</span> <span class="pin-type">Integer</span> - The ID of the notification to cancel.</div>
-                </div>
-            </div>
-
-             <div class="node">
-                <h3>Cancel All Notifications</h3>
-                <p>Removes all notifications posted by your app.</p>
-            </div>
-
-        </section>
+        <h1>Android Essential Plugin Documentation</h1>
+        <p>A reference for every Blueprint node in Android Essential, with setup steps and usage tips.</p>
+        <div class="legend"><span class="tag pure">Pure</span> no exec pins &nbsp; <span class="tag async">Async / Event</span> result arrives later through an event pin &nbsp; <span class="tag new">New in 1.2</span></div>
+<section id="getting_started"><h2>Getting Started</h2>
+<p><strong>Android Essential 1.2</strong> supports <strong>Unreal Engine 5.8</strong> and targets <strong>Android API 36</strong> (Google Play's current requirement). Every node is in the Blueprint menu under <code>Android Essential</code>. Nodes do nothing (and return safe defaults) on other platforms, so you can leave them in cross-platform Blueprints.</p>
+<div class="note"><strong>Test every feature in 1 minute with the Essential Demo Panel:</strong> the plugin includes a ready-made test screen with a button for every feature and an on-screen log that shows each result.<br>
+1. Open any level (an empty one is fine) and open its <em>Level Blueprint</em>.<br>
+2. Add <code>Event BeginPlay</code> &rarr; <strong>Show Essential Demo Panel</strong>.<br>
+3. Package for Android, install on your phone and tap through the buttons: Ads, Notifications, Share, Camera, Speech, Biometrics, Haptics, Device Info, Firebase, Play Games and more.<br>
+Use <strong>Hide Essential Demo Panel</strong> to close it, and <strong>Is Essential Demo Panel Visible</strong> to check whether it's open. Remove the node before release. See <a href="#testing">Testing</a> for reading the phone's log.</div>
+<h3>Installation</h3><ol class="steps"><li>Copy the <code>AndroidEssential</code> folder into your project's <code>Plugins</code> folder (or install from Fab).</li><li>Open the project and enable <strong>Android Essential</strong> in <em>Edit &rarr; Plugins</em> if it isn't already, then restart the editor.</li><li>In <em>Project Settings &rarr; Platforms &rarr; Android</em>, set <strong>Target SDK Version</strong> to <code>36</code> and make sure the Android SDK/NDK are valid (<em>Platforms &rarr; SDK Management</em>). UE 5.8 needs NDK r27c.</li><li>Open the two plugin settings pages described below and fill in what you use.</li><li>Package for Android and test every feature on a phone with the <strong>Essential Demo Panel</strong> (see the box above).</li></ol>
+<h3>Settings pages</h3>
+<p><em>Project Settings &rarr; Plugins &rarr;</em></p>
+<ul>
+<li><strong>Essential Admob Settings</strong>: enable AdMob, App ID, ad unit IDs, test ads, consent (GDPR) and content-rating options. See <a href="#ads">Ads</a>.</li>
+<li><strong>Essential Features</strong>: opt-in <a href="#firebase">Firebase</a> and <a href="#play_games">Play Games</a>, the notification icon, and the setup checker.</li>
+</ul>
+<div class="note"><strong>Setup checker:</strong> when the editor starts, the plugin checks your setup and lists problems in <em>Window &rarr; Message Log &rarr; AndroidEssential</em>: Test Ads still on, missing or malformed AdMob IDs, Target SDK below 36, a missing <code>google-services.json</code>, and Play Games without a Games App ID. Run it any time with the <strong>Run Setup Check</strong> button in <em>Essential Features</em>. Packaging a <em>Distribution</em> build with Test Ads on also prints a warning in the build log.</div>
+</section><hr>
+<section id="ads"><h2>Ads (AdMob)</h2><p>Banner, interstitial, rewarded and app-open ads through Google AdMob, with Google's consent form (UMP) for EEA/UK users built in.</p>
+<h3>Setup</h3><ol class="steps"><li>In <em>Essential Admob Settings</em>, tick <strong>Enable AdMob Support</strong> and <strong>Android Enabled</strong>.</li><li>While developing, keep <strong>Test Ads</strong> on. The plugin then uses Google's official test App ID and test ad units, so you can't get banned for invalid clicks.</li><li>Before release, turn <strong>Test Ads</strong> off and fill in <strong>AdMob App ID</strong> (format <code>ca-app-pub-XXXX~YYYY</code>) and the unit IDs you use (format <code>ca-app-pub-XXXX/YYYY</code>): <em>Banner</em>, <em>Interstitial</em>, <em>RewardVideo</em>, <em>App Open</em>.</li><li>For GDPR, tick <strong>User Consent form (CCPA,GDPR) For EU Users</strong>. To see the form outside the EU while testing, also tick <strong>Test User Consent Form</strong> and enter your device's hashed ID (printed in logcat by the UMP SDK).</li></ol>
+<h3>Typical flow</h3><ol class="steps"><li><code>Event BeginPlay</code> &rarr; <strong>Essential Get Ad Events</strong> &rarr; bind the events you need (at least <em>On Ads Initialized</em>, <em>On Ad Closed</em>, <em>On Reward Earned</em>).</li><li>Call <strong>Essential Initialize Ads</strong> once at startup. It shows the consent form if required, then starts the SDK.</li><li>In <em>On Ads Initialized</em>: call <strong>Load Interstitial</strong> / <strong>Load Rewarded</strong> (and show a banner if you use one).</li><li>When it's time, check <strong>Is ... Available</strong>, then <strong>Show ...</strong>. Pause your game in <em>On Ad Shown</em> and resume in <em>On Ad Closed</em>, then load the next ad.</li></ol>
+<div class="note warn"><strong>Rewarded ads:</strong> give the reward in <strong>On Reward Earned</strong>, not when <em>Show Rewarded Ad</em> returns true. <em>Show</em> returns true even if the player closes the ad early.</div>
+<div class="note"><strong>Settings that need a rebuild:</strong> ad unit IDs are read at runtime, but the App ID, <em>Enable AdMob Support</em> and <em>Test Ads</em> also go into the APK, so repackage after changing them.</div><div class="node" id="essential_initialize_ads"><h3>Essential Initialize Ads </h3><p>Requests consent information, shows Google's consent form when required (EEA/UK), applies your child-directed, under-age and max-rating settings, and initializes the Mobile Ads SDK. Fires <em>On Ads Initialized</em> when done. Safe to call more than once.</p></div>
+<div class="node" id="essential_get_ad_events"><h3>Essential Get Ad Events <span class="tag pure">Pure</span><span class="tag new">New in 1.2</span></h3><p>Returns the object that broadcasts every ad callback. Use <em>Bind Event to ...</em> on it.</p><div class="pins"><div class="pin"><span class="pin-name">On Ads Initialized:</span> <span class="pin-type">Event (bool Can Request Ads)</span> - SDK ready. <em>Can Request Ads</em> is false if the user refused consent where it's required.</div><div class="pin"><span class="pin-name">On Ad Loaded:</span> <span class="pin-type">Event (Ad Type)</span> - An ad finished loading.</div><div class="pin"><span class="pin-name">On Ad Failed To Load:</span> <span class="pin-type">Event (Ad Type, Error Message)</span> - Loading failed (no fill, network, wrong ID...). Retry later, not immediately.</div><div class="pin"><span class="pin-name">On Ad Shown:</span> <span class="pin-type">Event (Ad Type)</span> - A full-screen ad opened. Pause gameplay and audio.</div><div class="pin"><span class="pin-name">On Ad Failed To Show:</span> <span class="pin-type">Event (Ad Type, Error Message)</span> - The ad could not be shown.</div><div class="pin"><span class="pin-name">On Ad Closed:</span> <span class="pin-type">Event (Ad Type)</span> - The player dismissed a full-screen ad. Resume and preload the next one.</div><div class="pin"><span class="pin-name">On Ad Clicked:</span> <span class="pin-type">Event (Ad Type)</span> - The player tapped the ad.</div><div class="pin"><span class="pin-name">On Reward Earned:</span> <span class="pin-type">Event (Reward Type, Reward Amount)</span> - Grant the reward here.</div></div></div>
+<div class="node" id="essential_can_request_ads"><h3>Essential Can Request Ads <span class="tag pure">Pure</span><span class="tag new">New in 1.2</span></h3><p>True once the SDK is initialized and consent allows ad requests.</p><div class="pins"><div class="pin"><span class="pin-name">Return Value:</span> <span class="pin-type">Boolean</span> - </div></div></div>
+<div class="node" id="essential_is_privacy_options_required"><h3>Essential Is Privacy Options Required <span class="tag pure">Pure</span><span class="tag new">New in 1.2</span></h3><p>True if the user is in a region where you must offer a "Privacy settings" button (Google requirement for EEA/UK).</p><div class="pins"><div class="pin"><span class="pin-name">Return Value:</span> <span class="pin-type">Boolean</span> - Show your privacy button only when true.</div></div></div>
+<div class="node" id="essential_show_privacy_options_form"><h3>Essential Show Privacy Options Form <span class="tag new">New in 1.2</span></h3><p>Re-opens the consent form so the user can change their choice. Hook it to a "Privacy settings" button in your options menu.</p></div>
+<div class="node" id="essential_reset_consent"><h3>Essential Reset Consent <span class="tag new">New in 1.2</span></h3><p>Clears the stored consent. For testing only. Restart the app afterwards.</p></div>
+<div class="node" id="essential_show_banner_ad"><h3>Essential Show Banner Ad </h3><p>Shows a banner at the bottom or top of the screen. With <em>Adaptive Banner</em> on (default) it uses Google's full-width adaptive size. The banner automatically stays clear of the navigation bar and notch.</p><div class="pins"><div class="pin"><span class="pin-name">Show At Bottom:</span> <span class="pin-type">Boolean</span> - False = top of the screen.</div></div></div>
+<div class="node" id="essential_hide_banner_ad"><h3>Essential Hide Banner Ad </h3><p>Removes the banner. The next <em>Show Banner</em> loads a fresh one.</p></div>
+<div class="node" id="essential_load_interstitial_ad"><h3>Essential Load Interstitial Ad </h3><p>Starts loading an interstitial. Duplicate calls while one is loading are ignored. Wait for <em>On Ad Loaded</em>.</p></div>
+<div class="node" id="essential_show_interstitial_ad"><h3>Essential Show Interstitial Ad </h3><p>Shows the loaded interstitial.</p><div class="pins"><div class="pin"><span class="pin-name">Return Value:</span> <span class="pin-type">Boolean</span> - False if none is loaded or another full-screen ad is showing.</div></div></div>
+<div class="node" id="essential_is_interstitial_ad_available___requested"><h3>Essential Is Interstitial Ad Available / Requested <span class="tag pure">Pure</span></h3><p><em>Available</em>: an interstitial is loaded and ready. <em>Requested</em>: a load is in progress.</p><div class="pins"><div class="pin"><span class="pin-name">Return Value:</span> <span class="pin-type">Boolean</span> - </div></div></div>
+<div class="node" id="essential_load_rewarded_ad"><h3>Essential Load Rewarded Ad </h3><p>Starts loading a rewarded video.</p></div>
+<div class="node" id="essential_show_rewarded_ad"><h3>Essential Show Rewarded Ad </h3><p>Shows the loaded rewarded ad.</p><div class="pins"><div class="pin"><span class="pin-name">Return Value:</span> <span class="pin-type">Boolean</span> - True if the ad was shown. Grant the reward in <em>On Reward Earned</em>.</div></div></div>
+<div class="node" id="essential_is_rewarded_ad_available___requested"><h3>Essential Is Rewarded Ad Available / Requested <span class="tag pure">Pure</span></h3><p>Same as for interstitials.</p><div class="pins"><div class="pin"><span class="pin-name">Return Value:</span> <span class="pin-type">Boolean</span> - </div></div></div>
+<div class="node" id="essential_load_app_open_ad"><h3>Essential Load App Open Ad </h3><p>Loads an App Open ad (uses the <em>App Open Ad ID</em> setting; Google's test unit when <em>Test Ads</em> is on).</p></div>
+<div class="node" id="essential_show_app_open_ad"><h3>Essential Show App Open Ad </h3><p>Shows the loaded App Open ad. Good moments are a cold start after your splash screen, or returning to the game after a while.</p><div class="pins"><div class="pin"><span class="pin-name">Return Value:</span> <span class="pin-type">Boolean</span> - </div></div></div>
+<div class="node" id="essential_is_app_open_ad_available"><h3>Essential Is App Open Ad Available <span class="tag pure">Pure</span><span class="tag new">New in 1.2</span></h3><p>True when an App Open ad is loaded.</p><div class="pins"><div class="pin"><span class="pin-name">Return Value:</span> <span class="pin-type">Boolean</span> - </div></div></div>
+</section><hr>
+<section id="notifications"><h2>Notifications</h2><p>Instant notifications, notifications scheduled for later (they fire even when the game is closed and survive reboots), and daily reminders. For server-sent push messages see <a href="#firebase">Firebase Cloud Messaging</a>.</p>
+<div class="note"><strong>Android 13+:</strong> nothing is shown until the player grants notification permission. Call <strong>Request Notification Permission (With Result)</strong> at a sensible moment, for example after the tutorial.<br><strong>Status-bar icon:</strong> Android draws it as a white silhouette. Add a white-on-transparent drawable named <code>ic_notification</code> (or set another name in <em>Essential Features &rarr; Small Icon Resource Name</em>), otherwise the app icon is used.</div><div class="node" id="request_notification_permission_with_result"><h3>Request Notification Permission (With Result) <span class="tag async">Async / Event</span><span class="tag new">New in 1.2</span></h3><p>Asks for the notification permission on Android 13+ and calls you back with the answer. On older Android it reports granted immediately.</p><div class="pins"><div class="pin"><span class="pin-name">On Result:</span> <span class="pin-type">Event (bool Granted)</span> - Create a custom event from this pin.</div><div class="pin"><span class="pin-name">Show Toast:</span> <span class="pin-type">Boolean</span> - Also show a short toast with the result.</div></div></div>
+<div class="node" id="request_notification_permission"><h3>Request Notification Permission </h3><p>Original node (kept for compatibility). Always shows a result toast. Prefer the <em>With Result</em> version.</p></div>
+<div class="node" id="is_notification_permission_granted"><h3>Is Notification Permission Granted <span class="tag pure">Pure</span></h3><p>Whether notifications are allowed.</p><div class="pins"><div class="pin"><span class="pin-name">Return Value:</span> <span class="pin-type">Boolean</span> - </div></div></div>
+<div class="node" id="post_notification"><h3>Post Notification </h3><p>Shows a notification now. Tapping it brings the running game back (it doesn't restart it).</p><div class="pins"><div class="pin"><span class="pin-name">Title:</span> <span class="pin-type">String</span> - </div><div class="pin"><span class="pin-name">Content:</span> <span class="pin-type">String</span> - </div><div class="pin"><span class="pin-name">Notification Id:</span> <span class="pin-type">Integer</span> - Posting again with the same id replaces it.</div></div></div>
+<div class="node" id="post_notification_with_texture_icon"><h3>Post Notification with Texture Icon </h3><p>Like <em>Post Notification</em>, with a large picture icon.</p><div class="pins"><div class="pin"><span class="pin-name">Icon Texture:</span> <span class="pin-type">Texture 2D</span> - Must be uncompressed: set <em>Compression Settings</em> to <strong>UserInterface2D (RGBA)</strong>. Photos and gallery picks from this plugin already are.</div></div></div>
+<div class="node" id="cancel_notification___cancel_all_notifications"><h3>Cancel Notification / Cancel All Notifications </h3><p>Removes a shown notification by id, or all of them.</p></div>
+<div class="node" id="essential_schedule_notification"><h3>Essential Schedule Notification <span class="tag new">New in 1.2</span></h3><p>Shows a notification after a delay, even if the game is closed. Re-scheduled automatically after a reboot or app update. Scheduling again with the same id replaces it.</p><div class="pins"><div class="pin"><span class="pin-name">Id:</span> <span class="pin-type">Integer</span> - Your own id, used to cancel or replace it.</div><div class="pin"><span class="pin-name">Title / Body:</span> <span class="pin-type">String</span> - </div><div class="pin"><span class="pin-name">Delay Seconds:</span> <span class="pin-type">Integer</span> - For example 3600 = in one hour.</div></div><div class="note">Delivery can be a few minutes late: Android batches alarms to save battery. That lets the plugin work without the restricted exact-alarm permission.</div></div>
+<div class="node" id="essential_schedule_daily_notification"><h3>Essential Schedule Daily Notification <span class="tag new">New in 1.2</span></h3><p>Repeats every day at a local time. Ideal for "daily reward" reminders.</p><div class="pins"><div class="pin"><span class="pin-name">Id:</span> <span class="pin-type">Integer</span> - </div><div class="pin"><span class="pin-name">Title / Body:</span> <span class="pin-type">String</span> - </div><div class="pin"><span class="pin-name">Hour / Minute:</span> <span class="pin-type">Integer</span> - 24-hour clock, device local time.</div></div></div>
+<div class="node" id="essential_cancel_scheduled_notification___cancel_all_scheduled_notifications"><h3>Essential Cancel Scheduled Notification / Cancel All Scheduled Notifications <span class="tag new">New in 1.2</span></h3><p>Cancels one scheduled or daily notification by id, or all of them. Typical use: cancel the "come back" reminder when the player opens the game.</p></div>
+<div class="node" id="essential_is_notification_scheduled"><h3>Essential Is Notification Scheduled <span class="tag pure">Pure</span><span class="tag new">New in 1.2</span></h3><p>True if a scheduled notification with this id is pending.</p><div class="pins"><div class="pin"><span class="pin-name">Id:</span> <span class="pin-type">Integer</span> - </div><div class="pin"><span class="pin-name">Return Value:</span> <span class="pin-type">Boolean</span> - </div></div></div>
+<div class="node" id="essential_get_launch_notification_id"><h3>Essential Get Launch Notification Id <span class="tag pure">Pure</span><span class="tag new">New in 1.2</span></h3><p>The id of the scheduled notification the player tapped to open the game, or -1. Read it once at startup, for example to open the daily reward screen directly.</p><div class="pins"><div class="pin"><span class="pin-name">Return Value:</span> <span class="pin-type">Integer</span> - </div></div></div>
+</section><hr>
+<section id="firebase"><h2>Firebase</h2><p>Push notifications (FCM), Analytics and Remote Config. Firebase is <strong>off by default</strong>, so it adds nothing to projects that don't use it.</p>
+<h3>Setup</h3><ol class="steps"><li>In the <a href="https://console.firebase.google.com">Firebase console</a>, create a project and add an <strong>Android app</strong> with exactly your package name (<em>Project Settings &rarr; Android &rarr; Package Name</em>).</li><li>Download <code>google-services.json</code> and put it in <code>&lt;YourProject&gt;/Build/Android/google-services.json</code> (or set another path in <em>Essential Features</em>).</li><li>In <em>Project Settings &rarr; Plugins &rarr; Essential Features</em>, tick <strong>Enable Firebase</strong>, then the parts you want: <strong>Cloud Messaging (Push)</strong>, <strong>Analytics</strong>, <strong>Remote Config</strong>.</li><li>Package. The setup checker warns you if the JSON is missing or doesn't contain your package name.</li></ol>
+<div class="note"><strong>Push while the game is open:</strong> Android doesn't display push notifications by itself while your app is in the foreground. With <em>Show Push While Game Is Open</em> on (default) the plugin displays them. Either way, <em>On Push Message Received</em> fires so you can react in-game.</div><h3>Cloud Messaging (push)</h3><div class="node" id="essential_get_service_events"><h3>Essential Get Service Events <span class="tag pure">Pure</span><span class="tag new">New in 1.2</span></h3><p>Object with the push events. Bind at startup.</p><div class="pins"><div class="pin"><span class="pin-name">On Push Token Received:</span> <span class="pin-type">Event (Token)</span> - New or refreshed device token. Send it to your server if you target single devices.</div><div class="pin"><span class="pin-name">On Push Message Received:</span> <span class="pin-type">Event (Message)</span> - A push arrived while the game is running. Break <em>Message</em> into <strong>Title</strong>, <strong>Body</strong> and <strong>Data</strong> (String&rarr;String map of your custom keys).</div></div></div>
+<div class="node" id="essential_get_push_token"><h3>Essential Get Push Token <span class="tag async">Async / Event</span><span class="tag new">New in 1.2</span></h3><p>Gets this device's FCM token. To test, copy it and use <em>Firebase console &rarr; Messaging &rarr; Send test message</em>.</p><div class="pins"><div class="pin"><span class="pin-name">On Result:</span> <span class="pin-type">Event (bool Success, String Value)</span> - Value = the token.</div></div></div>
+<div class="node" id="essential_subscribe_to_topic___unsubscribe_from_topic"><h3>Essential Subscribe To Topic / Unsubscribe From Topic <span class="tag async">Async / Event</span><span class="tag new">New in 1.2</span></h3><p>Topics let you push to groups (for example <code>news</code> or <code>event_halloween</code>) without storing tokens. Allowed characters: letters, digits, <code>-_.~%</code>.</p><div class="pins"><div class="pin"><span class="pin-name">Topic:</span> <span class="pin-type">String</span> - </div><div class="pin"><span class="pin-name">On Result:</span> <span class="pin-type">Event (bool Success)</span> - </div></div></div>
+<h3>Analytics</h3><div class="node" id="essential_log_event"><h3>Essential Log Event <span class="tag new">New in 1.2</span></h3><p>Logs an analytics event. Values that look like numbers are sent as numbers, so you can sum and average them in Firebase.</p><div class="pins"><div class="pin"><span class="pin-name">Event Name:</span> <span class="pin-type">String</span> - Letters, digits and underscores, max 40 characters, for example <code>level_complete</code>. Google's recommended names (<code>level_up</code>, <code>purchase</code>, <code>tutorial_complete</code>...) unlock built-in reports.</div><div class="pin"><span class="pin-name">Parameters:</span> <span class="pin-type">Map String&amp;rarr;String</span> - For example <code>level=5</code>, <code>score=1234.5</code>.</div></div><div class="note">To see events instantly while testing, enable debug mode: <code>adb shell setprop debug.firebase.analytics.app &lt;your.package&gt;</code>, then open <em>Analytics &rarr; DebugView</em>.</div></div>
+<div class="node" id="essential_log_screen_view"><h3>Essential Log Screen View <span class="tag new">New in 1.2</span></h3><p>Logs a <code>screen_view</code> for menus and levels.</p><div class="pins"><div class="pin"><span class="pin-name">Screen Name:</span> <span class="pin-type">String</span> - </div></div></div>
+<div class="node" id="essential_set_user_property___set_analytics_user_id"><h3>Essential Set User Property / Set Analytics User Id <span class="tag new">New in 1.2</span></h3><p>Tag the player (for example <code>vip=yes</code>) or set your own account id (never personal data such as an email).</p></div>
+<div class="node" id="essential_set_analytics_enabled"><h3>Essential Set Analytics Enabled <span class="tag new">New in 1.2</span></h3><p>Turns collection off or on, for example from a privacy toggle.</p><div class="pins"><div class="pin"><span class="pin-name">Enabled:</span> <span class="pin-type">Boolean</span> - </div></div></div>
+<h3>Remote Config</h3><div class="node" id="essential_set_remote_config_defaults"><h3>Essential Set Remote Config Defaults <span class="tag new">New in 1.2</span></h3><p>Values your game uses until (or if) a fetch succeeds. Call before fetching.</p><div class="pins"><div class="pin"><span class="pin-name">Defaults:</span> <span class="pin-type">Map String&amp;rarr;String</span> - For example <code>coins_reward=50</code>, <code>show_sale=false</code>.</div></div></div>
+<div class="node" id="essential_fetch_remote_config"><h3>Essential Fetch Remote Config <span class="tag async">Async / Event</span><span class="tag new">New in 1.2</span></h3><p>Downloads and activates the latest values from the Firebase console.</p><div class="pins"><div class="pin"><span class="pin-name">On Result:</span> <span class="pin-type">Event (bool Success)</span> - Values are ready to read after this.</div><div class="pin"><span class="pin-name">Minimum Fetch Interval Seconds:</span> <span class="pin-type">Integer</span> - Use 0 while testing. Keep the default 3600 in release: Firebase throttles frequent fetches.</div></div></div>
+<div class="node" id="essential_get_remote_config_string___bool___int___float"><h3>Essential Get Remote Config String / Bool / Int / Float <span class="tag pure">Pure</span><span class="tag new">New in 1.2</span></h3><p>Reads a value (from the last fetch, or your default). <em>Bool</em> accepts true/false, 1/0, yes/no, on/off.</p><div class="pins"><div class="pin"><span class="pin-name">Key:</span> <span class="pin-type">String</span> - </div></div></div>
+</section><hr>
+<section id="play_games"><h2>Play Games</h2><p>Google Play Games Services v2: automatic sign-in, achievements, leaderboards and cloud save.</p>
+<h3>Setup</h3><ol class="steps"><li>In the Play Console, open <em>Play Games Services &rarr; Setup and management</em>, create the configuration and add your achievements and leaderboards. Note their IDs (for example <code>CgkI...EAIQAQ</code>).</li><li>In <em>Project Settings &rarr; Android &rarr; Google Play Services</em>, tick <strong>Enable Google Play Support</strong> and enter your <strong>Games App ID</strong> (the number from the Play Console).</li><li>In <em>Essential Features</em>, tick <strong>Enable Play Games Services v2</strong>.</li><li>For cloud save, turn on <strong>Saved Games</strong> in the Play Games configuration.</li><li>Test with an account added as a <em>tester</em> in Play Games Services.</li></ol><div class="node" id="essential_play_games_is_signed_in"><h3>Essential Play Games Is Signed In <span class="tag async">Async / Event</span><span class="tag new">New in 1.2</span></h3><p>Play Games v2 signs players in automatically at launch. This tells you whether it worked.</p><div class="pins"><div class="pin"><span class="pin-name">On Result:</span> <span class="pin-type">Event (Signed In, Player Name, Player Id)</span> - </div></div></div>
+<div class="node" id="essential_play_games_sign_in"><h3>Essential Play Games Sign In <span class="tag async">Async / Event</span><span class="tag new">New in 1.2</span></h3><p>Manual sign-in. Use it for a "Sign in" button shown only when automatic sign-in failed.</p><div class="pins"><div class="pin"><span class="pin-name">On Result:</span> <span class="pin-type">Event (Signed In, Player Name, Player Id)</span> - </div></div></div>
+<div class="node" id="essential_unlock_achievement___increment_achievement"><h3>Essential Unlock Achievement / Increment Achievement <span class="tag new">New in 1.2</span></h3><p>Unlocks an achievement, or adds steps to an incremental one.</p><div class="pins"><div class="pin"><span class="pin-name">Achievement Id:</span> <span class="pin-type">String</span> - </div><div class="pin"><span class="pin-name">Steps:</span> <span class="pin-type">Integer</span> - Increment only.</div></div></div>
+<div class="node" id="essential_show_achievements"><h3>Essential Show Achievements <span class="tag new">New in 1.2</span></h3><p>Opens Google's achievements screen.</p></div>
+<div class="node" id="essential_submit_score"><h3>Essential Submit Score <span class="tag new">New in 1.2</span></h3><p>Submits a score. Google keeps the best one per time span.</p><div class="pins"><div class="pin"><span class="pin-name">Leaderboard Id:</span> <span class="pin-type">String</span> - </div><div class="pin"><span class="pin-name">Score:</span> <span class="pin-type">Integer 64</span> - </div></div></div>
+<div class="node" id="essential_show_leaderboard"><h3>Essential Show Leaderboard <span class="tag new">New in 1.2</span></h3><p>Opens one leaderboard, or the list of all of them when the id is empty.</p><div class="pins"><div class="pin"><span class="pin-name">Leaderboard Id:</span> <span class="pin-type">String</span> - </div></div></div>
+<div class="node" id="essential_cloud_save___cloud_load"><h3>Essential Cloud Save / Cloud Load <span class="tag async">Async / Event</span><span class="tag new">New in 1.2</span></h3><p>Stores a string per slot in the player's Google account: progress follows them to a new phone. Save your SaveGame as JSON. On conflicts, the most recently modified save wins.</p><div class="pins"><div class="pin"><span class="pin-name">Slot Name:</span> <span class="pin-type">String</span> - For example <code>main</code>.</div><div class="pin"><span class="pin-name">Data:</span> <span class="pin-type">String</span> - Save only.</div><div class="pin"><span class="pin-name">Description:</span> <span class="pin-type">String</span> - Shown in Google's saved-games UI.</div><div class="pin"><span class="pin-name">On Result:</span> <span class="pin-type">Event</span> - Save: (Success). Load: (Success, Value).</div></div></div>
+</section><hr>
+<section id="media_sharing"><h2>Media &amp; Sharing</h2><div class="node" id="share_game_screenshot"><h3>Share Game Screenshot </h3><p>Captures the screen, including your UI, and opens Android's share sheet. No storage permission is needed and nothing is added to the gallery.</p><div class="pins"><div class="pin"><span class="pin-name">Chooser Title:</span> <span class="pin-type">String</span> - Title of the share sheet.</div></div><div class="note">Capture happens at the end of the current frame. A UI-only level with no 3D view captures black behind the widgets.</div></div>
+<div class="node" id="save_game_screenshot_to_gallery"><h3>Save Game Screenshot to Gallery </h3><p>Captures the screen and saves it to <em>Pictures/Screenshots</em>. Android 10+ needs no permission. On Android 9 and older the first call asks for storage permission; save again after allowing it.</p><div class="pins"><div class="pin"><span class="pin-name">File Name:</span> <span class="pin-type">String</span> - Without extension. A timestamp is added.</div></div></div>
+<div class="node" id="share_image"><h3>Share Image </h3><p>Shares a texture through the share sheet.</p><div class="pins"><div class="pin"><span class="pin-name">Image:</span> <span class="pin-type">Texture 2D</span> - Must be readable on the CPU and uncompressed (BGRA8): photos, gallery picks and screenshots from this plugin work. Editor-imported textures are compressed, so share a file with <em>Share Image From Path</em> instead.</div><div class="pin"><span class="pin-name">Show Chooser:</span> <span class="pin-type">Boolean</span> - </div><div class="pin"><span class="pin-name">Chooser Title:</span> <span class="pin-type">String</span> - </div></div></div>
+<div class="node" id="share_image_from_path"><h3>Share Image From Path </h3><p>Shares any image file on the device, for example a photo path from <em>Capture Photo</em> or <em>Pick From Gallery</em>, or a file you saved in <em>Saved/</em>. Works on every Android version without permissions.</p><div class="pins"><div class="pin"><span class="pin-name">Image Path:</span> <span class="pin-type">String</span> - Absolute path.</div><div class="pin"><span class="pin-name">Show Chooser:</span> <span class="pin-type">Boolean</span> - </div><div class="pin"><span class="pin-name">Chooser Title:</span> <span class="pin-type">String</span> - </div></div></div>
+<div class="node" id="share_text"><h3>Share Text </h3><p>Shares text (for example an invite with your store link).</p><div class="pins"><div class="pin"><span class="pin-name">Text:</span> <span class="pin-type">String</span> - </div><div class="pin"><span class="pin-name">Subject:</span> <span class="pin-type">String</span> - Used by e-mail apps.</div></div></div>
+</section><hr>
+<section id="camera_speech"><h2>Camera, Speech &amp; Biometrics</h2><div class="node" id="essential_capture_photo"><h3>Essential Capture Photo <span class="tag async">Async / Event</span><span class="tag new">New in 1.2</span></h3><p>Opens the camera app and returns the photo as a texture, rotated upright and scaled down to Max Size. No camera permission is needed. (If another plugin adds the CAMERA permission to your manifest, the plugin asks for it automatically first.)</p><div class="pins"><div class="pin"><span class="pin-name">On Result:</span> <span class="pin-type">Event (Success, Photo, File Path)</span> - <em>Photo</em> is a Texture2D you can show in a UMG Image. <em>File Path</em> works with Share Image From Path.</div><div class="pin"><span class="pin-name">Max Size:</span> <span class="pin-type">Integer</span> - Longest side in pixels (default 2048).</div></div></div>
+<div class="node" id="essential_speak"><h3>Essential Speak <span class="tag new">New in 1.2</span></h3><p>Text-to-speech with the device's voice.</p><div class="pins"><div class="pin"><span class="pin-name">Text:</span> <span class="pin-type">String</span> - </div><div class="pin"><span class="pin-name">Language:</span> <span class="pin-type">String</span> - BCP-47 tag such as <code>en-US</code>, <code>hi-IN</code>, <code>es-ES</code>. Empty = device language. The voice data must be installed on the device.</div><div class="pin"><span class="pin-name">Pitch / Rate:</span> <span class="pin-type">Float</span> - 1.0 = normal.</div><div class="pin"><span class="pin-name">Interrupt:</span> <span class="pin-type">Boolean</span> - True = stop the current speech. False = queue after it.</div></div></div>
+<div class="node" id="essential_stop_speaking___essential_is_speaking"><h3>Essential Stop Speaking / Essential Is Speaking <span class="tag new">New in 1.2</span></h3><p>Stops speech, or checks whether it's still talking.</p></div>
+<div class="node" id="essential_start_speech_to_text"><h3>Essential Start Speech To Text <span class="tag async">Async / Event</span><span class="tag new">New in 1.2</span></h3><p>Shows Google's "speak now" dialog and returns what was said. No microphone permission is needed.</p><div class="pins"><div class="pin"><span class="pin-name">On Result:</span> <span class="pin-type">Event (Success, Text)</span> - </div><div class="pin"><span class="pin-name">Prompt:</span> <span class="pin-type">String</span> - Text in the dialog.</div><div class="pin"><span class="pin-name">Language:</span> <span class="pin-type">String</span> - Optional BCP-47 tag.</div></div></div>
+<div class="node" id="essential_can_use_biometrics"><h3>Essential Can Use Biometrics <span class="tag pure">Pure</span><span class="tag new">New in 1.2</span></h3><p>True if fingerprint or face unlock (and optionally the screen-lock PIN) is set up. Android 9+.</p><div class="pins"><div class="pin"><span class="pin-name">Allow Device Credential:</span> <span class="pin-type">Boolean</span> - Count PIN/pattern as well (Android 11+).</div></div></div>
+<div class="node" id="essential_authenticate_biometric"><h3>Essential Authenticate Biometric <span class="tag async">Async / Event</span><span class="tag new">New in 1.2</span></h3><p>Shows the system fingerprint/face prompt. Great as a parental gate before purchases or external links.</p><div class="pins"><div class="pin"><span class="pin-name">On Result:</span> <span class="pin-type">Event (Success, Error Message)</span> - </div><div class="pin"><span class="pin-name">Title / Subtitle / Cancel Button:</span> <span class="pin-type">String</span> - </div><div class="pin"><span class="pin-name">Allow Device Credential:</span> <span class="pin-type">Boolean</span> - Let the user fall back to their PIN/pattern.</div></div></div>
+</section><hr>
+<section id="user_interface"><h2>Dialogs, Pickers &amp; Clipboard</h2><div class="node" id="essential_show_alert_dialog"><h3>Essential Show Alert Dialog <span class="tag async">Async / Event</span><span class="tag new">New in 1.2</span></h3><p>Native Android dialog with one or two buttons.</p><div class="pins"><div class="pin"><span class="pin-name">Title / Message:</span> <span class="pin-type">String</span> - </div><div class="pin"><span class="pin-name">Yes Button:</span> <span class="pin-type">String</span> - For example "Yes" or "OK".</div><div class="pin"><span class="pin-name">No Button:</span> <span class="pin-type">String</span> - Leave empty for a single-button dialog.</div><div class="pin"><span class="pin-name">On Result:</span> <span class="pin-type">Event (bool Confirmed)</span> - True = Yes/OK.</div></div></div>
+<div class="node" id="show_toast"><h3>Show Toast </h3><p>Small temporary message at the bottom of the screen.</p><div class="pins"><div class="pin"><span class="pin-name">Message:</span> <span class="pin-type">String</span> - </div><div class="pin"><span class="pin-name">Long Duration:</span> <span class="pin-type">Boolean</span> - </div></div></div>
+<div class="node" id="essential_copy_to_clipboard___essential_get_clipboard_text"><h3>Essential Copy To Clipboard / Essential Get Clipboard Text <span class="tag new">New in 1.2</span></h3><p>Copies text (Android 13+ shows its own "copied" confirmation), or reads it back. Reading only works while your game has focus.</p><div class="pins"><div class="pin"><span class="pin-name">On Result:</span> <span class="pin-type">Event (Text)</span> - Get only.</div></div></div>
+<div class="node" id="show_time_picker___show_date_picker"><h3>Show Time Picker / Show Date Picker <span class="tag async">Async / Event</span></h3><p>Native time or date picker dialogs.</p><div class="pins"><div class="pin"><span class="pin-name">On Result:</span> <span class="pin-type">Event</span> - Time: (Hour, Minute, Success). Date: (Year, Month, Day, Success).</div></div><div class="note">Right-click the <em>On Result</em> pin and choose <strong>Create Event</strong> (or drag off it and add a Custom Event).</div></div>
+<div class="node" id="pick_from_gallery"><h3>Pick From Gallery <span class="tag async">Async / Event</span></h3><p>Lets the player pick media and copies it into the game's cache. On Android 13+ this is the system <strong>photo picker</strong> (photos and videos, no permission needed). Older Android shows images, videos and audio.</p><div class="pins"><div class="pin"><span class="pin-name">On Result:</span> <span class="pin-type">Event (File Path, File Name, Success, Loaded Texture)</span> - <em>Loaded Texture</em> is set when the pick is an image.</div></div><div class="note">For audio files on Android 13+, use <em>Pick Any File</em>.</div></div>
+<div class="node" id="pick_any_file"><h3>Pick Any File <span class="tag async">Async / Event</span></h3><p>System file browser for any file type. Files are copied into the cache in the background, so even large videos don't freeze the game.</p><div class="pins"><div class="pin"><span class="pin-name">On Result:</span> <span class="pin-type">Event</span> - Arrays: File Paths, File Names, Mime Types, Extensions, File Sizes, plus Success.</div><div class="pin"><span class="pin-name">Allow Multiple:</span> <span class="pin-type">Boolean</span> - </div></div></div>
+<div class="node" id="launch_url_fixed"><h3>Launch URL Fixed </h3><p>Opens a web address in the browser (adds <code>http://</code> if missing).</p><div class="pins"><div class="pin"><span class="pin-name">URL:</span> <span class="pin-type">String</span> - </div></div></div>
+</section><hr>
+<section id="device_hardware"><h2>Device &amp; Hardware</h2><h3>Haptics</h3><div class="node" id="essential_vibrate"><h3>Essential Vibrate <span class="tag new">New in 1.2</span></h3><p>Vibrates once.</p><div class="pins"><div class="pin"><span class="pin-name">Duration Ms:</span> <span class="pin-type">Integer</span> - </div><div class="pin"><span class="pin-name">Amplitude:</span> <span class="pin-type">Integer</span> - 1-255 on supported phones, -1 = default strength.</div></div></div>
+<div class="node" id="essential_vibrate_pattern"><h3>Essential Vibrate Pattern <span class="tag new">New in 1.2</span></h3><p>Plays a pattern of alternating wait/vibrate times in milliseconds.</p><div class="pins"><div class="pin"><span class="pin-name">Timings Ms:</span> <span class="pin-type">Array of Integer</span> - For example <code>[0, 100, 80, 200]</code> = buzz 100 ms, pause 80 ms, buzz 200 ms.</div><div class="pin"><span class="pin-name">Repeat Index:</span> <span class="pin-type">Integer</span> - -1 = play once. Otherwise loop from that index until <em>Cancel Vibration</em>.</div></div></div>
+<div class="node" id="essential_haptic_feedback"><h3>Essential Haptic Feedback <span class="tag new">New in 1.2</span></h3><p>Short system haptic presets that feel good on button presses: Click, Double Click, Tick (light), Heavy Click.</p><div class="pins"><div class="pin"><span class="pin-name">Type:</span> <span class="pin-type">Enum</span> - </div></div></div>
+<div class="node" id="essential_cancel_vibration___essential_has_vibrator"><h3>Essential Cancel Vibration / Essential Has Vibrator <span class="tag new">New in 1.2</span></h3><p>Stops vibration, or checks whether the device can vibrate.</p></div>
+<h3>Screen</h3><div class="node" id="essential_keep_screen_on"><h3>Essential Keep Screen On <span class="tag new">New in 1.2</span></h3><p>Prevents the screen from sleeping (cutscenes, long loads).</p><div class="pins"><div class="pin"><span class="pin-name">Keep On:</span> <span class="pin-type">Boolean</span> - </div></div></div>
+<div class="node" id="essential_set___get_screen_brightness"><h3>Essential Set / Get Screen Brightness <span class="tag new">New in 1.2</span></h3><p>Brightness for your game window only (0-1). Pass a negative value to return to the system setting.</p></div>
+<div class="node" id="essential_set_immersive_mode"><h3>Essential Set Immersive Mode <span class="tag new">New in 1.2</span></h3><p>Hides or shows the status and navigation bars (swipe to reveal them briefly).</p><div class="pins"><div class="pin"><span class="pin-name">Immersive:</span> <span class="pin-type">Boolean</span> - </div></div><div class="note">Unreal also manages this (<em>Project Settings &rarr; Android &rarr; Enable FullScreen Immersive</em>). Use one or the other.</div></div>
+<div class="node" id="essential_get_safe_area_insets"><h3>Essential Get Safe Area Insets <span class="tag pure">Pure</span><span class="tag new">New in 1.2</span></h3><p>Pixels covered by the notch, cutout or system bars on each side. Use them to pad your HUD.</p><div class="pins"><div class="pin"><span class="pin-name">Return Value:</span> <span class="pin-type">Struct</span> - Left, Top, Right, Bottom.</div></div></div>
+<div class="node" id="essential_is_dark_mode"><h3>Essential Is Dark Mode <span class="tag pure">Pure</span><span class="tag new">New in 1.2</span></h3><p>True if the system dark theme is on.</p></div>
+<h3>Device information</h3><div class="node" id="essential_get_device_info"><h3>Essential Get Device Info <span class="tag pure">Pure</span><span class="tag new">New in 1.2</span></h3><p>All in one struct: Manufacturer, Model, Android Version, SDK Version, App Version Name/Code, Language, Total/Available RAM (MB), Low Memory, Total/Free Storage (MB).</p></div>
+<div class="node" id="get_sdk_version"><h3>Get SDK Version <span class="tag pure">Pure</span></h3><p>The Android API level (for example 36 for Android 16).</p><div class="pins"><div class="pin"><span class="pin-name">Return Value:</span> <span class="pin-type">Integer</span> - </div></div></div>
+<div class="node" id="essential_get_network_type"><h3>Essential Get Network Type <span class="tag pure">Pure</span><span class="tag new">New in 1.2</span></h3><p>None, WiFi, Cellular, Ethernet or Other. Use it to avoid big downloads on mobile data.</p></div>
+<div class="node" id="is_internet_connected"><h3>Is Internet Connected <span class="tag pure">Pure</span></h3><p>True if there is a connection with internet access.</p></div>
+<div class="node" id="get_battery_percentage___essential_is_charging___essential_is_power_save_mode"><h3>Get Battery Percentage / Essential Is Charging / Essential Is Power Save Mode <span class="tag pure">Pure</span></h3><p>Battery level (0-100), whether it's charging, and whether Battery Saver is on.</p></div>
+<div class="node" id="essential_get_thermal_status"><h3>Essential Get Thermal Status <span class="tag pure">Pure</span><span class="tag new">New in 1.2</span></h3><p>How hot the phone is: None, Light, Moderate, Severe, Critical, Emergency, Shutdown (Android 10+). Lower your graphics quality at Moderate or above to avoid throttling.</p></div>
+<div class="node" id="essential_get_thermal_headroom"><h3>Essential Get Thermal Headroom <span class="tag pure">Pure</span><span class="tag new">New in 1.2</span></h3><p>Android 11+. Forecast of how close the phone is to throttling (1.0 = about to throttle heavily), or -1 if unsupported.</p><div class="pins"><div class="pin"><span class="pin-name">Forecast Seconds:</span> <span class="pin-type">Integer</span> - 0-60.</div></div></div>
+</section><hr>
+<section id="app_mgmt_nodes"><h2>Store, Apps &amp; Updates</h2><div class="node" id="essential_open_store_page"><h3>Essential Open Store Page <span class="tag new">New in 1.2</span></h3><p>Opens Google Play on your game (empty package) or any other app. Use it for a "Rate us" or "Update" button.</p><div class="pins"><div class="pin"><span class="pin-name">Package Name:</span> <span class="pin-type">String</span> - </div></div></div>
+<div class="node" id="essential_open_developer_page"><h3>Essential Open Developer Page <span class="tag new">New in 1.2</span></h3><p>Opens your developer page on Google Play: a perfect "More games" button.</p><div class="pins"><div class="pin"><span class="pin-name">Developer Name:</span> <span class="pin-type">String</span> - Exactly as shown on Play.</div></div></div>
+<div class="node" id="essential_open_app___essential_is_app_installed"><h3>Essential Open App / Essential Is App Installed <span class="tag new">New in 1.2</span></h3><p>Launches another installed app, or checks for it.</p><div class="pins"><div class="pin"><span class="pin-name">Package Name:</span> <span class="pin-type">String</span> - </div></div><div class="note">Android 11+ only lets you see apps you declare. Add them to your manifest's <code>&lt;queries&gt;</code> (for example through <em>Project Settings &rarr; Android &rarr; Extra Manifest Nodes</em>).</div></div>
+<div class="node" id="essential_open_app_settings"><h3>Essential Open App Settings <span class="tag new">New in 1.2</span></h3><p>Opens your app's page in Android Settings. Use it after a permission was permanently denied.</p></div>
+<div class="node" id="request_review"><h3>Request Review </h3><p>Shows Google Play's in-app review dialog.</p><div class="note">Call it after a positive moment (a level won), not from a "Rate us" button: Google limits how often it appears, so it may silently not show. Only works for builds installed from Play (an internal testing track is fine).</div></div>
+<div class="node" id="check_for_update"><h3>Check For Update </h3><p>Uses Google Play In-App Updates. Bind <em>Get Update Manager &rarr; On Update Check Result / On Update Result</em> to follow progress. <em>Flexible</em> updates download in the background and install automatically when ready.</p><div class="note">Testing: install a build from an internal testing track, then upload a higher version code to the same track.</div></div>
+</section><hr>
+<section id="permissions"><h2>Permissions</h2><div class="node" id="check_android_storage_permissions"><h3>Check Android Storage Permissions </h3><p>Requests READ/WRITE external storage on <strong>Android 10 and older</strong> only. On Android 11+ there is nothing to request, and this plugin's pickers, shares and gallery saves need no storage permission at all.</p><div class="note warn">On Android 11+ this node returns nothing, so check <em>Is Valid</em> before binding its events.</div></div>
+<div class="node" id="notification_permission"><h3>Notification permission </h3><p>See <a href="#notifications">Notifications</a>: <em>Request Notification Permission (With Result)</em> and <em>Is Notification Permission Granted</em>.</p></div>
+<div class="note"><strong>Permissions this plugin adds to your app:</strong> Internet, network state, notifications, vibrate, boot completed (to restore scheduled notifications), biometric, the advertising ID (AdMob), and storage on Android 12 and older. Camera, microphone and photo access are <em>not</em> needed: the plugin uses the system camera app, speech dialog and photo picker.</div></section><hr>
+<section id="pak_nodes"><h2>PAK File Utilities</h2><div class="node" id="mount_pak_file_async"><h3>Mount Pak File (Async) <span class="tag async">Async / Event</span></h3><p>Mounts a <code>.pak</code> at runtime without freezing the game (DLC, mods, downloaded content). Several mounts are queued and run one after another.</p><div class="pins"><div class="pin"><span class="pin-name">Pak File Path:</span> <span class="pin-type">String</span> - Absolute path. On Android 11+ use your app's own folders, for example the one returned by your downloader or <em>Project Saved Dir</em>.</div><div class="pin"><span class="pin-name">On Success:</span> <span class="pin-type">Exec (Message)</span> - </div><div class="pin"><span class="pin-name">On Failure:</span> <span class="pin-type">Exec (Error Message)</span> - </div></div></div>
+<div class="node" id="unmount_pak_file"><h3>Unmount Pak File </h3><p>Unmounts a previously mounted pak.</p><div class="pins"><div class="pin"><span class="pin-name">Pak File Path:</span> <span class="pin-type">String</span> - </div><div class="pin"><span class="pin-name">Return Value:</span> <span class="pin-type">Boolean</span> - True if unmounted (or not mounted).</div><div class="pin"><span class="pin-name">Out Message:</span> <span class="pin-type">String</span> - </div></div></div>
+</section><hr>
+<section id="testing"><h2>Testing &amp; Troubleshooting</h2>
+<h3>Built-in demo panel</h3>
+<p><strong>Show Essential Demo Panel</strong> puts a full-screen panel on the viewport with a button for every feature and an on-screen result log. Add it to a test level's <em>BeginPlay</em>, package, and tap through on a phone. <strong>Hide Essential Demo Panel</strong> closes it.</p>
+<h3>Reading the phone's log</h3>
+<p>Connect the phone with USB debugging on and run:</p>
+<pre>adb logcat -s UE:* UE5:* Ads:* AndroidRuntime:E</pre>
+<p><code>UE</code> = Unreal/C++ messages, <code>UE5</code> = the plugin's Java side, <code>Ads</code> = the AdMob SDK, <code>AndroidRuntime</code> = crashes. Development builds also write a log file on the device:</p>
+<pre>adb pull /sdcard/Android/data/&lt;your.package&gt;/files/UnrealGame/&lt;Project&gt;/&lt;Project&gt;/Saved/Logs/&lt;Project&gt;.log</pre>
+<h3>Common problems</h3>
+<table>
+<tr><th>Symptom</th><th>Cause / fix</th></tr>
+<tr><td>Ads never initialize / "Java method not found"</td><td><em>Enable AdMob Support</em> is off, or you didn't repackage after changing it.</td></tr>
+<tr><td>No fill (error code 3) with real IDs</td><td>Normal for new ad units for a few hours, and for unpublished apps. Test with <em>Test Ads</em> on.</td></tr>
+<tr><td>App crashes at start after turning Test Ads off</td><td><em>AdMob App ID</em> is empty or malformed. The setup checker flags this.</td></tr>
+<tr><td>Share sheet doesn't open</td><td>Check logcat for <code>[Essential] Share failed</code>. Make sure you packaged with plugin 1.2.</td></tr>
+<tr><td>"Texture is not assigned" in the log</td><td><em>Share Image</em> received an empty texture: the texture pin isn't connected or the variable is None.</td></tr>
+<tr><td>"texture must be uncompressed BGRA8"</td><td>Set the texture's Compression Settings to <em>UserInterface2D (RGBA)</em>, or share a file with <em>Share Image From Path</em>.</td></tr>
+<tr><td>Notifications don't appear</td><td>Android 13+: permission not granted. Also check the game's notifications aren't turned off in Android Settings.</td></tr>
+<tr><td>Scheduled notification late</td><td>Android batches alarms in battery saver / Doze. A few minutes late is expected.</td></tr>
+<tr><td>Firebase: "Default FirebaseApp is not initialized"</td><td><code>google-services.json</code> is missing or for another package name. Check the setup checker.</td></tr>
+<tr><td>Gradle "Connection timed out" while packaging</td><td>Your network blocks Gradle's downloads. Package once on another connection (hotspot or VPN). Downloads are cached afterwards.</td></tr>
+</table></section><hr>
+<section id="whats_new"><h2>What&#x27;s New in 1.2</h2>
+<ul>
+<li><strong>Unreal Engine 5.8</strong> and <strong>Android 16 (API 36)</strong> support; AdMob 24.9, UMP 3.2, Play Billing 8.</li>
+<li><strong>Ads:</strong> added ad events (including <em>On Reward Earned</em>), a privacy options form, adaptive banners, App Open ad ID and App Open ad nodes.</li>
+<li><strong>New:</strong> scheduled and daily notifications, Firebase (push, analytics, remote config), Play Games v2 (achievements, leaderboards, cloud save), haptics, screen and device info, thermal status, clipboard, native dialogs, camera, text-to-speech, speech-to-text, biometrics, store/app helpers, setup checker, demo panel.</li>
+<li><strong>Android 13-16:</strong> photo picker, no unnecessary storage permissions, edge-to-edge-safe banners, large-screen support for games, safer file handling (no freezes on big picks, no path traversal).</li>
+</ul>
+<div class="note"><strong>Upgrading from 1.1:</strong> update the whole plugin folder. Move reward granting to <em>On Reward Earned</em>. Fill in <em>App Open Ad ID</em> if you use App Open ads. Repackage.</div></section><hr>
 
     </main>
 </div>
 
 </body>
-</html>f
+</html>
